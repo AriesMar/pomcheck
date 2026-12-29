@@ -72,6 +72,7 @@ fn read_document(xml : String) -> Element raise Error {
   guard root.name == "project" && check_namespace(root.ns) else {
     raise PomError::Invalid("expected Maven project root")
   }
+  validate_singletons(root)
   if root.field("modelVersion") != "4.0.0" {
     raise PomError::Invalid("only modelVersion 4.0.0 is supported")
   }
@@ -104,6 +105,47 @@ fn Element::dependencies(self : Element) -> Array[Element] {
         child.name == "dependency" && child.ns == self.ns
       })
     None => []
+  }
+}
+
+///|
+fn Element::require_unique(
+  self : Element,
+  names : Array[String],
+) -> Unit raise PomError {
+  let seen : Map[String, Bool] = Map([])
+  for child in self.children {
+    if child.ns == self.ns && names.contains(child.name) {
+      if seen.contains(child.name) {
+        raise PomError::Invalid("duplicate <\{child.name}> in <\{self.name}>")
+      }
+      seen[child.name] = true
+    }
+  }
+}
+
+///|
+// Validate only the fields this inspector consumes; plugin configuration and
+// other unsupported subtrees are deliberately not interpreted.
+fn validate_singletons(project : Element) -> Unit raise PomError {
+  project.require_unique([
+    "modelVersion", "groupId", "artifactId", "version", "packaging", "parent", "properties",
+    "dependencyManagement", "dependencies", "profiles",
+  ])
+  if project.child("parent") is Some(parent) {
+    parent.require_unique(["groupId", "artifactId", "version"])
+  }
+  let fields = [
+    "groupId", "artifactId", "version", "type", "classifier", "scope",
+  ]
+  if project.child("dependencyManagement") is Some(dm) {
+    dm.require_unique(["dependencies"])
+    for dependency in dm.dependencies() {
+      dependency.require_unique(fields)
+    }
+  }
+  for dependency in project.dependencies() {
+    dependency.require_unique(fields)
   }
 }
 

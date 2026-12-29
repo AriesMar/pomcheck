@@ -251,3 +251,20 @@ test "empty direct list is distinct from unresolved metadata" {
   )
   assert_eq(out.length(), 0)
 }
+
+///|
+test "ambiguous POM fields and duplicate dependency sections are rejected" {
+  let dup_version = dependency("lib", "1").replace(
+    old="</dependency>",
+    new="<version>2</version></dependency>",
+  )
+  assert_true(failed(pom("test:app:1", deps(dup_version)), {}))
+  let repeated_sections = deps(dependency("a", "1")) +
+    deps(dependency("b", "2"))
+  assert_true(failed(pom("test:app:1", repeated_sections), {}))
+  let repeated_parent = "<parent><groupId>test</groupId><groupId>other</groupId><artifactId>p</artifactId><version>1</version></parent>"
+  let parent = pom("test:p:1", "")
+  assert_true(
+    failed(pom("test:app:1", repeated_parent), { "test:p:1": parent }),
+  )
+}
