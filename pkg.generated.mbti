@@ -1,0 +1,31 @@
+// Generated file, DON'T EDIT IT
+package "ariesmar/pomcheck"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn resolve_project(String, Map[String, String]) -> Array[ResolvedDependency] raise
+
+// Errors
+pub(all) suberror PomError {
+  Invalid(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ResolvedDependency {
+  group_id : String
+  artifact_id : String
+  version : String
+  version_source : String
+  kind : String
+  classifier : String
+  scope : String
+}
+
+// Type aliases
+
+// Traits

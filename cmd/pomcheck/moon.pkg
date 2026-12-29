@@ -1,0 +1,12 @@
+import {
+  "ariesmar/pomcheck" @pom,
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/encoding/utf8",
+}
+
+supported_targets = "-all+native"
+
+pkgtype(kind: "executable")

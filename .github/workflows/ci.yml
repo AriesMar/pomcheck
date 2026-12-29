@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+        with:
+          version: pre-release
+      - name: Resolve MoonBit dependencies
+        run: |
+          moon version --all
+          moon update
+          moon check
+      - name: Check, test and build
+        run: |
+          moon check --frozen --deny-warn
+          moon check --target native --frozen --deny-warn
+          moon test --target wasm --frozen
+          moon test --target native --frozen
+          moon build --target wasm --frozen
+          moon build --target native --frozen
+      - name: CLI smoke test
+        run: |
+          result="$(moon run --target native --frozen cmd/pomcheck -- examples/basic/app.xml demo:bom:1=examples/basic/bom.xml)"
+          test "$result" = 'demo:utils:2.3 (compile) via managed:demo:bom:1'
+          moon run --target native --frozen cmd/pomcheck -- --json examples/basic/app.xml demo:bom:1=examples/basic/bom.xml | python3 -c 'import json,sys; d=json.load(sys.stdin); assert len(d)==1 and d[0]["version"]=="2.3" and d[0]["version_source"]=="managed:demo:bom:1"'
+          if moon run --target native --frozen cmd/pomcheck -- examples/basic/app.xml; then
+            echo "Expected the missing BOM to fail" >&2
+            exit 1
+          fi
