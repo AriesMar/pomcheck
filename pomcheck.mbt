@@ -176,7 +176,12 @@ fn interpolate(
   let mut out = ""
   for _ in 0..<128 {
     match rest.find("${") {
-      None => return out + rest
+      None => {
+        if out.length() + rest.length() > 1_000_000 {
+          raise PomError::Invalid("interpolation exceeds limit")
+        }
+        return out + rest
+      }
       Some(start) => {
         let tail = rest[start + 2:].to_owned()
         guard tail.find("}") is Some(end) else {

@@ -29,7 +29,7 @@ The library entry point is `resolve_project(root_xml, supplied)`. The inputs are
 
 The initial implementation handles Maven POM model 4.0.0, explicit direct dependencies, selected parent inheritance, property substitution, dependency management and nested BOM imports, using an explicitly supplied catalog. BOM import scope is accepted only in dependency management and requires a version; ordinary management entries may supply scope without supplying a version when the direct dependency specifies one. Tests cover version/source precedence, identity, missing data, cycles, malformed XML, duplicate singleton fields, unsupported profiles, DTD rejection and inherited fields.
 
-This is **not** Maven's effective model builder or a transitive dependency resolver. It does not implement profile activation, local-repository discovery, remote fetching, Maven settings, plugins or build execution, dependency mediation, or version-range resolution. Version strings are metadata, not proof an artifact exists. More complex Maven inheritance/interpolation semantics have not been verified. Input limits and DTD rejection are basic safeguards, not a security audit.
+This is **not** Maven's effective model builder or a transitive dependency resolver. It does not implement profile activation, local-repository discovery, remote fetching, Maven settings, plugins or build execution, dependency mediation, or version-range resolution. Version strings are metadata, not proof an artifact exists. More complex Maven inheritance/interpolation semantics have not been verified. Input limits (including a 1,000,000 code-unit bound on each expanded field) and DTD rejection are basic safeguards, not a security audit.
 
 ```sh
 moon check --frozen --deny-warn

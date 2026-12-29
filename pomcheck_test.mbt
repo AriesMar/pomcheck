@@ -349,3 +349,20 @@ test "parent projects must declare pom packaging" {
     "4",
   )
 }
+
+///|
+test "property expansion size bound includes the final literal suffix" {
+  let half = String::make(500_000, 'a')
+  let props = "<properties><half>" + half + "</half></properties>"
+  let exact = pom(
+    "test:app:1",
+    props + deps(dependency("lib", "${half}" + half)),
+  )
+  let result = @pomcheck.resolve_project(exact, {})
+  assert_eq(result[0].version.length(), 1_000_000)
+  let oversized = pom(
+    "test:app:1",
+    props + deps(dependency("lib", "${half}" + half + "b")),
+  )
+  assert_true(failed(oversized, {}))
+}
