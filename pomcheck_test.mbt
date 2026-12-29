@@ -290,3 +290,9 @@ test "inherited version sources identify the supplied parent, not child override
   assert_eq(result[1].version, "9")
   assert_eq(result[1].version_source, "managed:test:p:1")
 }
+
+///|
+test "BOM import scope is invalid in the direct dependencies section" {
+  let misplaced = pom("test:app:1", deps(imported_bom("bom")))
+  assert_true(failed(misplaced, {}))
+}

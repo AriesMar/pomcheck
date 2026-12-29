@@ -448,6 +448,11 @@ fn effective(
     if include_direct {
       for item in ancestor.dependencies() {
         let rec = declared(item, props, "direct:" + owner)
+        if rec.scope == "import" {
+          raise PomError::Invalid(
+            "import scope is only valid in dependencyManagement",
+          )
+        }
         let key = dep_key(rec)
         if seen_direct.contains(key) {
           raise PomError::Invalid("duplicate dependency in a POM: \{key}")
