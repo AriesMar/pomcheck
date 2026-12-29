@@ -320,6 +320,11 @@ fn collect_lineage(
       let next = visited.copy()
       next.push(id)
       let parent = require_supplied(parent_id, supplied)
+      if parent.field("packaging") != "pom" {
+        raise PomError::Invalid(
+          "parent POM requires packaging=pom: \{parent_id}",
+        )
+      }
       let parents = collect_lineage(parent, supplied, next)
       parents.push(project)
       parents

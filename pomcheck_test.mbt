@@ -59,7 +59,7 @@ fn imported_bom(artifact : String) -> String {
 test "child property override updates inherited managed version and explicit version wins" {
   let parent = pom(
     "test:parent:1",
-    "<properties><lib.version>1</lib.version></properties>" +
+    "<packaging>pom</packaging><properties><lib.version>1</lib.version></properties>" +
     dm(dependency("library", "${lib.version}")),
   )
   let child = pom(
@@ -147,10 +147,10 @@ test "fail closed for property and BOM cycles" {
     "test:app:1", "<parent><groupId>test</groupId><artifactId>A</artifactId><version>1</version></parent>",
   )
   let a = pom(
-    "test:A:1", "<parent><groupId>test</groupId><artifactId>B</artifactId><version>1</version></parent>",
+    "test:A:1", "<packaging>pom</packaging><parent><groupId>test</groupId><artifactId>B</artifactId><version>1</version></parent>",
   )
   let b = pom(
-    "test:B:1", "<parent><groupId>test</groupId><artifactId>A</artifactId><version>1</version></parent>",
+    "test:B:1", "<packaging>pom</packaging><parent><groupId>test</groupId><artifactId>A</artifactId><version>1</version></parent>",
   )
   assert_true(failed(root, { "test:A:1": a, "test:B:1": b }))
 }
@@ -187,7 +187,10 @@ test "malformed XML, wrong namespace, profiles, and DTD are rejected" {
 
 ///|
 test "explicit catalog identity and inherited parent GAV" {
-  let parent = pom("test:parent:1", dm(dependency("library", "2")))
+  let parent = pom(
+    "test:parent:1",
+    "<packaging>pom</packaging>" + dm(dependency("library", "2")),
+  )
   let child =
     #|<project><modelVersion>4.0.0</modelVersion><parent><groupId>test</groupId><artifactId>parent</artifactId><version>1</version></parent><artifactId>child</artifactId>
     #|<dependencies><dependency><groupId>test</groupId><artifactId>library</artifactId></dependency></dependencies></project>
@@ -198,7 +201,10 @@ test "explicit catalog identity and inherited parent GAV" {
 
 ///|
 test "a child can override inherited scope without removing the parent's version" {
-  let parent = pom("test:parent:1", deps(dependency("lib", "3")))
+  let parent = pom(
+    "test:parent:1",
+    "<packaging>pom</packaging>" + deps(dependency("lib", "3")),
+  )
   let edge = "<parent><groupId>test</groupId><artifactId>parent</artifactId><version>1</version></parent>"
   let scoped = dependency("lib", "").replace(
     old="</dependency>",
@@ -214,7 +220,10 @@ test "a child can override inherited scope without removing the parent's version
 
 ///|
 test "inherited management supplies a missing version; local scope wins" {
-  let parent = pom("test:p:1", dm(dependency("lib", "4")))
+  let parent = pom(
+    "test:p:1",
+    "<packaging>pom</packaging>" + dm(dependency("lib", "4")),
+  )
   let edge = "<parent><groupId>test</groupId><artifactId>p</artifactId><version>1</version></parent>"
   let scoped = dependency("lib", "").replace(
     old="</dependency>",
@@ -263,7 +272,7 @@ test "ambiguous POM fields and duplicate dependency sections are rejected" {
     deps(dependency("b", "2"))
   assert_true(failed(pom("test:app:1", repeated_sections), {}))
   let repeated_parent = "<parent><groupId>test</groupId><groupId>other</groupId><artifactId>p</artifactId><version>1</version></parent>"
-  let parent = pom("test:p:1", "")
+  let parent = pom("test:p:1", "<packaging>pom</packaging>")
   assert_true(
     failed(pom("test:app:1", repeated_parent), { "test:p:1": parent }),
   )
@@ -318,4 +327,25 @@ test "scope-only dependency management can supply scope for an explicit version"
     new="",
   )
   assert_true(failed(pom("test:app:1", dm(versionless_bom)), {}))
+}
+
+///|
+test "parent projects must declare pom packaging" {
+  let edge = "<parent><groupId>test</groupId><artifactId>parent</artifactId><version>1</version></parent>"
+  let child = pom("test:app:1", edge + deps(dependency("lib", "")))
+  let managed = dm(dependency("lib", "4"))
+  assert_true(failed(child, { "test:parent:1": pom("test:parent:1", managed) }))
+  assert_true(
+    failed(child, {
+      "test:parent:1": pom(
+        "test:parent:1",
+        "<packaging>war</packaging>" + managed,
+      ),
+    }),
+  )
+  let valid = pom("test:parent:1", "<packaging>pom</packaging>" + managed)
+  assert_eq(
+    @pomcheck.resolve_project(child, { "test:parent:1": valid })[0].version,
+    "4",
+  )
 }
