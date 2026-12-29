@@ -366,3 +366,14 @@ test "property expansion size bound includes the final literal suffix" {
   )
   assert_true(failed(oversized, {}))
 }
+
+///|
+test "every supplied catalog key must be an unambiguous Maven coordinate" {
+  let root = pom("test:app:1", deps(dependency("lib", "3")))
+  let bom = pom("test:bom:1", "<packaging>pom</packaging>")
+  let result = @pomcheck.resolve_project(root, { "test:bom:1": bom })
+  assert_eq(result[0].version, "3")
+  for key in ["typo", "test::1", "test:bom:", "test:bom:1:extra", "test:bom:1 "] {
+    assert_true(failed(root, Map([(key, bom)])))
+  }
+}

@@ -41,6 +41,10 @@ def main():
     assert missing.returncode != 0
     assert not missing.stdout.strip()
     assert "missing supplied POM: demo:bom:1" in missing.stderr, missing.stderr
+    invalid_key = run(APP, BOM, "typo=examples/basic/bom.xml")
+    assert invalid_key.returncode != 0
+    assert not invalid_key.stdout.strip()
+    assert "invalid supplied POM GAV: typo" in invalid_key.stderr, invalid_key.stderr
     print("CLI checks passed")
 
 

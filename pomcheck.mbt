@@ -265,6 +265,19 @@ fn gav(g : String, a : String, v : String) -> String raise PomError {
 }
 
 ///|
+fn validate_catalog_key(key : String) -> Unit raise PomError {
+  let parts = key.split(":").map(fn(part) { part.to_owned() }).collect()
+  if parts.length() != 3 {
+    raise PomError::Invalid("invalid supplied POM GAV: \{key}")
+  }
+  for part in parts {
+    if part == "" || part.trim().to_owned() != part {
+      raise PomError::Invalid("invalid supplied POM GAV: \{key}")
+    }
+  }
+}
+
+///|
 fn project_id(
   project : Element,
   properties : Map[String, String],
@@ -557,7 +570,8 @@ pub fn resolve_project(
     raise PomError::Invalid("too many supplied POMs")
   }
   let mut size = root_xml.length().to_int64()
-  for _, xml in supplied {
+  for key, xml in supplied {
+    validate_catalog_key(key)
     size += xml.length().to_int64()
     if size > 8_000_000L {
       raise PomError::Invalid("combined POM text exceeds input budget")
