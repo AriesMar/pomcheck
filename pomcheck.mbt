@@ -422,7 +422,9 @@ fn effective(
   let direct_definitions : Map[String, ResolvedDependency] = Map([])
   let direct_order : Array[String] = []
   for ancestor in lineage {
-    let owner = project_id(ancestor, props)
+    // The declaring POM's identity was validated in its own property context.
+    // Child overrides affect inherited dependency values, not the source GAV.
+    let owner = project_id(ancestor, inherit_properties([ancestor], ancestor))
     let seen_management : Map[String, Bool] = Map([])
     let seen_direct : Map[String, Bool] = Map([])
     match ancestor.child("dependencyManagement") {

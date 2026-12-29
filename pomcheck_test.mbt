@@ -268,3 +268,25 @@ test "ambiguous POM fields and duplicate dependency sections are rejected" {
     failed(pom("test:app:1", repeated_parent), { "test:p:1": parent }),
   )
 }
+
+///|
+test "inherited version sources identify the supplied parent, not child overrides" {
+  let parent = pom(
+    "test:p:${revision}",
+    "<packaging>pom</packaging><properties><revision>1</revision></properties>" +
+    dm(dependency("managed", "9")) +
+    deps(dependency("inherited", "${revision}")),
+  )
+  let child = pom(
+    "test:app:2",
+    "<parent><groupId>test</groupId><artifactId>p</artifactId><version>1</version></parent>" +
+    "<properties><revision>2</revision></properties>" +
+    deps(dependency("managed", "")),
+  )
+  let result = @pomcheck.resolve_project(child, { "test:p:1": parent })
+  assert_eq(result.length(), 2)
+  assert_eq(result[0].version, "2")
+  assert_eq(result[0].version_source, "direct:test:p:1")
+  assert_eq(result[1].version, "9")
+  assert_eq(result[1].version_source, "managed:test:p:1")
+}
