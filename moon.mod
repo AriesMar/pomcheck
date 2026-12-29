@@ -12,7 +12,7 @@ keywords = [ "maven", "pom", "bom", "dependencies", "metadata" ]
 
 preferred_target = "wasm"
 
-description = "Explain the sources of Maven direct dependency versions offline."
+description = "Trace Maven direct dependency versions, compare BOMs, and check dependency policies offline."
 
 import {
   "Milky2018/xml@0.6.1",

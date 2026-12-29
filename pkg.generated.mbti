@@ -7,6 +7,12 @@ import {
 }
 
 // Values
+pub fn check_rules(String, Map[String, String], String) -> Array[RuleViolation] raise
+
+pub fn diff_boms(String, Map[String, String], String, Map[String, String]) -> Array[ManagementChange] raise
+
+pub fn resolve_management(String, Map[String, String]) -> Array[ResolvedDependency] raise
+
 pub fn resolve_project(String, Map[String, String]) -> Array[ResolvedDependency] raise
 
 // Errors
@@ -16,6 +22,17 @@ pub(all) suberror PomError {
 
 // Types and methods
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ManagementChange {
+  change : String
+  group_id : String
+  artifact_id : String
+  kind : String
+  classifier : String
+  before : ResolvedDependency?
+  after : ResolvedDependency?
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResolvedDependency {
   group_id : String
   artifact_id : String
@@ -24,6 +41,14 @@ pub(all) struct ResolvedDependency {
   kind : String
   classifier : String
   scope : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct RuleViolation {
+  line : Int32
+  rule : String
+  rule_value : String
+  dependency : ResolvedDependency
 }
 
 // Type aliases
