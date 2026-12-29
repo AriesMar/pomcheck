@@ -1,8 +1,8 @@
-# PomCheck
+# PomCheck: Maven dependency analysis and inspection with MoonBit
 
 [简体中文](README.md) | English
 
-PomCheck is an offline MoonBit inspector for direct Maven dependency versions, available as a reusable library and a Native CLI. It accepts a root POM and explicitly supplied local parent POMs and BOMs, and reports versions, scopes and the declaring POMs for dependency metadata inspection and tool integration. It does not run Maven or download Maven artifacts, and supports readable text and structured JSON output.
+PomCheck is a Maven dependency analysis and inspection tool built with MoonBit, available as a reusable library and a Native CLI. The current version focuses on offline POM/BOM provenance for direct dependency versions: it accepts a root POM and explicitly supplied parent POMs and BOMs, and reports versions, scopes and declaring POMs as text or structured JSON, without running Maven or downloading Maven artifacts.
 
 > **Status:** An experimental pre-application baseline with AI-assisted maintenance improvements, all made before hackathon approval. It is neither an accepted hackathon deliverable nor a published Mooncakes package. Subsequent work will be recorded as genuine code changes.
 
@@ -37,6 +37,13 @@ The library supports Native and Wasm; the local file-based CLI is Native only.
 - Detects missing metadata, cycles, coordinate mismatches, duplicate singleton fields, invalid parent packaging, unsupported profiles and DTDs.
 - Inspects direct dependency metadata only. It is not Maven's effective model builder, and does not resolve transitive dependencies, dependency conflicts or version ranges, activate profiles, use settings, execute plugins, discover a local repository or fetch remote resources. More complex inheritance and interpolation semantics have not been verified.
 - A version string is not proof an artifact exists. Input limits (including 1,000,000 code units per expanded field) and DTD rejection are basic safeguards, not a security audit.
+
+## Roadmap (not implemented)
+
+These directions are planned only. Their scope and implementation will be evaluated after initial project approval:
+
+- **BOM version comparison:** compare dependency management entries in two local BOMs and report additions, removals and version changes.
+- **Dependency rule checks:** evaluate explicitly configured coordinate or version rules against resolved direct dependency metadata and report violations.
 
 ## Run verification
 
