@@ -559,13 +559,10 @@ fn effective(
 }
 
 ///|
-/// Offline, in-memory inspector for profile-free, Maven 4.0.0
-/// POMs. The caller supplies every parent/BOM as a GAV -> XML map.
-/// No file access, project code execution, or network occurs here.
-pub fn resolve_project(
+fn validated_root(
   root_xml : String,
   supplied : Map[String, String],
-) -> Array[ResolvedDependency] raise Error {
+) -> Element raise Error {
   if supplied.length() > 128 {
     raise PomError::Invalid("too many supplied POMs")
   }
@@ -577,6 +574,17 @@ pub fn resolve_project(
       raise PomError::Invalid("combined POM text exceeds input budget")
     }
   }
-  let project = read_document(root_xml)
+  read_document(root_xml)
+}
+
+///|
+/// Offline, in-memory inspector for profile-free, Maven 4.0.0
+/// POMs. The caller supplies every parent/BOM as a GAV -> XML map.
+/// No file access, project code execution, or network occurs here.
+pub fn resolve_project(
+  root_xml : String,
+  supplied : Map[String, String],
+) -> Array[ResolvedDependency] raise Error {
+  let project = validated_root(root_xml, supplied)
   effective(project, supplied, [], true, [0]).direct
 }
