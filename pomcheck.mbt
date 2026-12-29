@@ -473,10 +473,10 @@ fn effective(
   let imports : Array[ResolvedDependency] = []
   for key in order {
     let rec = definitions[key]
-    if rec.version == "" {
-      raise PomError::Invalid("managed version missing: \{key}")
-    }
     if rec.scope == "import" {
+      if rec.version == "" {
+        raise PomError::Invalid("imported BOM version missing: \{key}")
+      }
       guard rec.kind == "pom" else {
         raise PomError::Invalid("import scope requires type=pom")
       }
@@ -506,8 +506,8 @@ fn effective(
       rec.version
     } else {
       match managed {
-        Some(m) => m.version
-        None =>
+        Some(m) if m.version != "" => m.version
+        _ =>
           raise PomError::Invalid(
             "unresolved direct dependency version: \{key}",
           )

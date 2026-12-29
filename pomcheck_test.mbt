@@ -296,3 +296,26 @@ test "BOM import scope is invalid in the direct dependencies section" {
   let misplaced = pom("test:app:1", deps(imported_bom("bom")))
   assert_true(failed(misplaced, {}))
 }
+
+///|
+test "scope-only dependency management can supply scope for an explicit version" {
+  let scope_only = dependency("lib", "").replace(
+    old="</dependency>",
+    new="<scope>test</scope></dependency>",
+  )
+  let root = pom("test:app:1", dm(scope_only) + deps(dependency("lib", "3")))
+  let out = @pomcheck.resolve_project(root, {})
+  assert_eq(out[0].version, "3")
+  assert_eq(out[0].version_source, "direct:test:app:1")
+  assert_eq(out[0].scope, "test")
+  let still_unresolved = pom(
+    "test:app:1",
+    dm(scope_only) + deps(dependency("lib", "")),
+  )
+  assert_true(failed(still_unresolved, {}))
+  let versionless_bom = imported_bom("b").replace(
+    old="<version>1</version>",
+    new="",
+  )
+  assert_true(failed(pom("test:app:1", dm(versionless_bom)), {}))
+}
