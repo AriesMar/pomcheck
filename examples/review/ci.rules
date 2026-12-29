@@ -1,0 +1,5 @@
+# Policy for completing the platform 2 upgrade.
+require-version demo:core 2.0
+require-managed demo:core
+require-version demo:api 2.10
+deny demo:legacy

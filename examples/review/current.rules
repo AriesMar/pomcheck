@@ -1,0 +1,5 @@
+# Current accepted configuration, for a passing check.
+require-version demo:core 2.0
+require-version demo:api 2.9
+require-managed demo:foundation
+deny-version demo:legacy 1.0

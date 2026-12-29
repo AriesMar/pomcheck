@@ -1,0 +1,15 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>demo</groupId><artifactId>parent</artifactId><version>1</version></parent>
+  <artifactId>app</artifactId>
+  <properties><foundation.version>3.1</foundation.version></properties>
+  <dependencyManagement><dependencies>
+    <dependency><groupId>demo</groupId><artifactId>platform</artifactId><version>2</version><type>pom</type><scope>import</scope></dependency>
+  </dependencies></dependencyManagement>
+  <dependencies>
+    <dependency><groupId>demo</groupId><artifactId>core</artifactId></dependency>
+    <dependency><groupId>demo</groupId><artifactId>api</artifactId><version>2.9</version></dependency>
+    <dependency><groupId>demo</groupId><artifactId>foundation</artifactId></dependency>
+    <dependency><groupId>demo</groupId><artifactId>legacy</artifactId><version>1.5</version></dependency>
+  </dependencies>
+</project>
