@@ -68,6 +68,10 @@ async fn run() -> Unit {
 ///|
 async fn main {
   run() catch {
+    @pom.PomError::Invalid(message) => {
+      @stdio.stderr.write(@utf8.encode("pomcheck: \{message}\n"))
+      @env.exit(1)
+    }
     err => {
       @stdio.stderr.write(@utf8.encode("pomcheck: \{err}\n"))
       @env.exit(1)

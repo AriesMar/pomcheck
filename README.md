@@ -21,7 +21,7 @@ Expected output:
 demo:utils:2.3 (compile) via managed:demo:bom:1
 ```
 
-Add `--json` immediately after `--` for structured output. Supply every required parent and imported BOM as `GROUP:ARTIFACT:VERSION=LOCAL-POM` arguments. The command exits nonzero on detected errors; it never executes a Maven build or downloads Maven artifacts.
+Add `--json` immediately after `--` for structured output. Supply every required parent and imported BOM as `GROUP:ARTIFACT:VERSION=LOCAL-POM` arguments. The command writes an actionable diagnostic to stderr and exits nonzero on detected errors; it never executes a Maven build or downloads Maven artifacts.
 
 The library entry point is `resolve_project(root_xml, supplied)`. The inputs are XML text and a map from Maven coordinates to XML text. Each returned record includes group, artifact, version, version source, scope, type and classifier. Sources are labeled `direct:<GAV>` or `managed:<GAV>`. The library supports both Native and Wasm; the file-based CLI is Native only.
 
@@ -38,6 +38,7 @@ moon test --target wasm --frozen
 moon test --target native --frozen
 moon build --target wasm --frozen
 moon build --target native --frozen
+python3 scripts/check_cli.py
 ```
 
 ## 中文说明

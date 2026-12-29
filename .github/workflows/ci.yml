@@ -31,11 +31,4 @@ jobs:
           moon build --target wasm --frozen
           moon build --target native --frozen
       - name: CLI smoke test
-        run: |
-          result="$(moon run --target native --frozen cmd/pomcheck -- examples/basic/app.xml demo:bom:1=examples/basic/bom.xml)"
-          test "$result" = 'demo:utils:2.3 (compile) via managed:demo:bom:1'
-          moon run --target native --frozen cmd/pomcheck -- --json examples/basic/app.xml demo:bom:1=examples/basic/bom.xml | python3 -c 'import json,sys; d=json.load(sys.stdin); assert len(d)==1 and d[0]["version"]=="2.3" and d[0]["version_source"]=="managed:demo:bom:1"'
-          if moon run --target native --frozen cmd/pomcheck -- examples/basic/app.xml; then
-            echo "Expected the missing BOM to fail" >&2
-            exit 1
-          fi
+        run: python3 scripts/check_cli.py
